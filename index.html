@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cztery Suwy, warsztat samochodowy</title>
+<meta name="claude:search" content="Interaktywna strona fikcyjnego warsztatu samochodowego Cztery Suwy. Silnik 3D reaguje na gaz, scroll obraca wałem przez ssanie, sprężanie, pracę i wydech, a cennik to silnik rozłożony na części. Są też dźwięki usterek, suwak przebiegu i rezerwacja dokręcana kluczem dynamometrycznym. Projekt do portfolio.">
+<meta name="description" content="Projekt do portfolio: strona fikcyjnego warsztatu z działającym silnikiem 3D.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cztery Suwy, warsztat samochodowy">
+<meta property="og:description" content="Działający silnik 3D zamiast zdjęć. Dodaj gazu, przewiń przez cztery suwy i rozłóż cennik na części.">
+<meta property="og:url" content="https://byterpp.github.io/cztery-suwy/">
+<meta property="og:image" content="https://byterpp.github.io/cztery-suwy/preview.jpg">
+<meta property="og:locale" content="pl_PL">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#bfd9e6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23cf141c'/%3E%3Cpath d='M9 7h14v9H9zM14.5 16h3v8h-3z' fill='%23fff'/%3E%3Ccircle cx='16' cy='24' r='3.4' fill='%23ffbe0b'/%3E%3C/svg%3E">
+<!-- build:remove -->
+<script>
+  // Opened straight from disk: go to the built version, the sources need the Vite server.
+  if (location.protocol === 'file:') location.replace('dist/index.html');
+</script>
+<!-- /build:remove -->
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<a class="skip" href="#cennik">Przejdź do cennika</a>
+
+<div class="word" aria-hidden="true"><span id="word"></span></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<header class="nav" id="nav">
+  <a class="logo" href="#start" aria-label="Cztery Suwy, początek strony">
+    <svg viewBox="0 0 30 44" width="30" height="44" aria-hidden="true">
+      <path class="logo-bore" d="M5 2v24M25 2v24"/>
+      <g id="logo-piston"><rect x="7" y="0" width="16" height="9" rx="1.5"/></g>
+      <line id="logo-rod" x1="15" y1="10" x2="15" y2="30"/>
+      <circle class="logo-crank" cx="15" cy="34" r="7.5"/>
+      <circle id="logo-pin" cx="15" cy="28" r="3"/>
+    </svg>
+    <span>Cztery Suwy</span>
+  </a>
+  <nav id="menu" aria-label="Główna">
+    <a href="#jak-pracujemy">Jak pracujemy</a>
+    <a href="#cennik">Cennik</a>
+    <a href="#dzwieki">Dźwięki</a>
+    <a href="#przebieg">Przebieg</a>
+    <a class="btn" href="#wizyta">Umów wizytę</a>
+  </nav>
+  <button class="icon" id="sound" type="button" aria-pressed="true" aria-label="Dźwięk na stronie">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg>
+  </button>
+  <button class="icon burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+  </button>
+</header>
+
+<main>
+  <section class="hero" id="start" data-nav="stage">
+    <p class="hint" id="hint"><span>Przeciągnij silnik, żeby go obrócić</span></p>
+    <div class="hero-copy">
+      <h1>Rozkładamy problem na części</h1>
+      <p>Cztery Suwy to warsztat samochodowy w Łodzi. Pokazujemy, co się zepsuło, ile kosztuje naprawa i co może jeszcze poczekać.</p>
+      <div class="row">
+        <a class="btn" href="#wizyta">Umów wizytę</a>
+        <a class="link" href="#cennik">Zobacz cennik</a>
+      </div>
+    </div>
+    <div class="throttle">
+      <svg id="tach" viewBox="0 0 200 128" aria-hidden="true"></svg>
+      <button class="pedal" id="pedal" type="button">
+        <svg viewBox="0 0 60 60" width="52" height="52" aria-hidden="true"><path class="pedal-plate" d="M18 6h20a5 5 0 0 1 5 4.6l2.6 38a5 5 0 0 1-5 5.4H15.4a5 5 0 0 1-5-5.4l2.6-38A5 5 0 0 1 18 6z"/><path class="pedal-grip" d="M19 16h18M18.3 24h19.4M17.7 32h20.600M17 40h22"/></svg>
+        <span>Przytrzymaj, żeby dodać gazu</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="strokes" id="jak-pracujemy" data-nav="stage" aria-label="Jak pracujemy">
+    <div class="pin">
+      <div class="stroke-copy" id="stroke-copy">
+        <article>
+          <h2>Przyjmujemy auto</h2>
+          <p>Silnik wciąga powietrze i paliwo. My zbieramy objawy: co słychać, przy jakiej prędkości i od kiedy. Na jazdę próbną jedziemy razem z Tobą.</p>
+        </article>
+        <article>
+          <h2>Szukamy przyczyny</h2>
+          <p>Tłok ściska mieszankę, a my zawężamy listę podejrzanych do jednej części. Dostajesz jej zdjęcie i kosztorys na telefon.</p>
+        </article>
+        <article>
+          <h2>Naprawiamy</h2>
+          <p>Iskra i jedyny suw, który napędza koła. Zaczynamy dopiero po Twojej zgodzie, a cena z kosztorysu nie rośnie w trakcie pracy.</p>
+        </article>
+        <article>
+          <h2>Oddajemy kluczyki</h2>
+          <p>Zawór wypuszcza spaliny, a Ty wypuszczasz powietrze. Zabierasz auto, wymienione części do wglądu i 24 miesiące gwarancji na robociznę.</p>
+        </article>
+      </div>
+      <div class="stroke-nav" id="stroke-nav"></div>
+      <figure class="pv">
+        <canvas id="pv" width="320" height="220" role="img" aria-label="Wykres ciśnienia i objętości w cylindrze, rysowany podczas przewijania"></canvas>
+        <figcaption><span id="pv-bar">1</span> bar w cylindrze, wał na <span id="pv-deg">0</span>°</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="services" id="cennik" data-nav="stage">
+    <div class="pin">
+      <div class="price-copy">
+        <h2>Cennik rozłożony na części</h2>
+        <ul id="price-list"></ul>
+        <div class="price-step">
+          <button class="icon" id="prev" type="button" aria-label="Poprzednia usługa"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+          <span id="price-count"></span>
+          <button class="icon" id="next" type="button" aria-label="Następna usługa"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="sounds" id="dzwieki" data-nav="#0f3b49" data-tone="light">
+    <div class="wrap">
+      <h2>Który dźwięk znasz ze swojego auta?</h2>
+      <p class="lead">Włącz nagranie i porównaj. Podpowiemy, co najczęściej tak brzmi i czy można z tym jeździć.</p>
+    </div>
+    <canvas id="scope" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="faults" id="faults" role="group" aria-label="Dźwięki usterek"></div>
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="wear" id="przebieg" data-nav="#ffbe0b" data-tone="dark">
+    <div class="wrap">
+      <div class="wear-top">
+        <h2>Co się dzieje, gdy odkładasz przegląd</h2>
+        <div class="odo" id="odo" aria-hidden="true"></div>
+      </div>
+      <div class="road">
+        <label for="km">Kilometry od ostatniego przeglądu</label>
+        <div class="road-track">
+          <input type="range" id="km" min="0" max="60000" step="500" value="0">
+          <svg class="wheel" id="wheel" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+        </div>
+        <div class="road-marks" aria-hidden="true"><span style="--k:0">0</span><span style="--k:.25">15&nbsp;000</span><span style="--k:.5">30&nbsp;000</span><span style="--k:.75">45&nbsp;000</span><span style="--k:1">60&nbsp;000</span></div>
+      </div>
+      <div class="gauges" id="gauges"></div>
+      <div class="bill">
+        <p id="wear-text" aria-live="polite"></p>
+        <p class="bill-sum"><span>Rachunek dzisiaj</span><strong id="wear-cost"></strong></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="booking" id="wizyta" data-nav="#bfd9e6" data-tone="dark">
+    <div class="wrap">
+      <h2>Umów wizytę</h2>
+      <div class="booking-grid">
+        <form id="form" novalidate>
+          <label class="field" for="f-service"><span>Co robimy?</span>
+            <select id="f-service" name="service"></select>
+          </label>
+          <fieldset><legend>Dzień</legend><div class="chips" id="days"></div></fieldset>
+          <fieldset><legend>Godzina</legend><div class="chips" id="hours"></div></fieldset>
+          <div class="field">
+            <label for="f-plate"><span>Numer rejestracyjny</span></label>
+            <div class="plate"><b aria-hidden="true">PL</b><input id="f-plate" name="plate" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="EL 4S725" aria-describedby="e-plate"></div>
+            <small class="err" id="e-plate"></small>
+          </div>
+          <label class="field" for="f-phone"><span>Telefon</span>
+            <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="600 000 000" aria-describedby="e-phone">
+            <small class="err" id="e-phone"></small>
+          </label>
+        </form>
+
+        <div class="finish">
+          <div class="ticket" id="ticket">
+            <h3>Zlecenie</h3>
+            <dl>
+              <div><dt>Auto</dt><dd id="t-plate"></dd></div>
+              <div><dt>Usługa</dt><dd id="t-service"></dd></div>
+              <div><dt>Termin</dt><dd id="t-when"></dd></div>
+              <div><dt>Cena od</dt><dd id="t-price"></dd></div>
+            </dl>
+            <div class="stamp" id="stamp" aria-hidden="true">Przyjęte</div>
+          </div>
+          <div class="torque">
+            <svg id="wrench" viewBox="-150 -150 300 300" tabindex="0" role="slider" aria-label="Dokręć śrubę do 110 niutonometrów, żeby zarezerwować" aria-valuemin="0" aria-valuemax="110" aria-valuenow="0"></svg>
+            <div class="torque-info">
+              <p class="torque-value"><strong id="nm">0</strong> z 110 Nm</p>
+              <p id="torque-hint">Złap klucz i kręć w prawo, aż kliknie. To potwierdzi rezerwację.</p>
+              <button class="link" id="book" type="button">Zarezerwuj bez dokręcania</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" data-nav="#0f3b49" data-tone="light">
+  <div class="wrap foot-grid">
+    <div><h3>Adres</h3><p>ul. Korbowodowa 4<br>90-000 Łódź</p></div>
+    <div><h3>Godziny</h3><p>Poniedziałek do piątku 7:30–17:30<br>Sobota 8:00–13:00</p><p class="open" id="open"></p></div>
+    <div><h3>Kontakt</h3><p>42 000 00 00<br>warsztat@czterysuwy.example</p></div>
+  </div>
+  <div class="mark" id="mark" aria-hidden="true"></div>
+  <div class="wrap note">
+    <p>Projekt do portfolio. Warsztat, adres, ceny i terminy są zmyślone, a formularz niczego nie wysyła.</p>
+    <p>Projekt i kod: Bartosz Kulpiński. <a href="https://github.com/byterpp/cztery-suwy">Kod na GitHubie</a></p>
+  </div>
+</footer>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
